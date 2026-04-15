@@ -5,13 +5,10 @@ import (
 	"fmt"
 	"bufio"
 	"os"
-)
+	"time"
 
-type cliCommand struct {
-	name 		string
-	description	string
-	callback	func() error
-}
+	"github.com/tmuelli/godex/internal/pokecache"
+)
 
 func cleanInput(text string) []string {
 	lowerText := strings.ToLower(text)
@@ -30,14 +27,26 @@ func getCommands() map[string]cliCommand {
 			description:	"Displays a help message",
 			callback:		commandHelp,
 		},
+		"map": {
+			name:			"map",
+			description:	"lists a batch of location areas",
+			callback:		commandMap,
+		},
+		"mapb": {
+			name:			"mapb",
+			description:	"lists a batch of previous location areas",
+			callback:		commandMapB,
+		},
 	}
 }
 
 func startGodex() {
 	scanner := bufio.NewScanner(os.Stdin)
 	commands := getCommands()
+	config := &cmdConfig{}
+	cache := pokecache.NewCache(5 * time.Second)
 	var input string
-
+	
 	for {
 		fmt.Print("Godex > ")
 		
@@ -53,7 +62,7 @@ func startGodex() {
 			continue
 		}
 
-		err := cmd.callback()
+		err := cmd.callback(config, cache)
 		if err != nil {
 			fmt.Println(err)
 		}
