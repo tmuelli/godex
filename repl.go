@@ -37,6 +37,11 @@ func getCommands() map[string]cliCommand {
 			description:	"lists a batch of previous location areas",
 			callback:		commandMapB,
 		},
+		"explore": {
+			name:			"explore",
+			description:	"lists encounters for a given location area",
+			callback:		commandExplore,
+		},
 	}
 }
 
@@ -56,13 +61,17 @@ func startGodex() {
 
 		words := cleanInput(input)
 		
+		if len(words) == 0 {
+			continue
+		}
+
 		cmd, ok := commands[words[0]]
 		if !ok {
 			fmt.Println("Unknown command")
 			continue
 		}
 
-		err := cmd.callback(config, cache)
+		err := cmd.callback(config, cache, words[1:]...)
 		if err != nil {
 			fmt.Println(err)
 		}
