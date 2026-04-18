@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/tmuelli/godex/internal/pokecache"
+	"github.com/tmuelli/godex/internal/pokeapi"
 )
 
 func cleanInput(text string) []string {
@@ -42,6 +43,21 @@ func getCommands() map[string]cliCommand {
 			description:	"lists encounters for a given location area",
 			callback:		commandExplore,
 		},
+		"catch": {
+			name:			"catch",
+			description:	"catch a pokemon and add it to the pokedex",
+			callback:		commandCatch,
+		},
+		"inspect": {
+			name:			"inspect",
+			description:	"get pokedex entry information about a pokemon",
+			callback:		commandInspect,
+		},
+		"pokedex": {
+			name:			"pokedex",
+			description:	"lists all caught pokemon in your pokedex",
+			callback:		commandPokedex,
+		},
 	}
 }
 
@@ -50,6 +66,7 @@ func startGodex() {
 	commands := getCommands()
 	config := &cmdConfig{}
 	cache := pokecache.NewCache(5 * time.Second)
+	pokedex := make(map[string]pokeapi.PokemonData)
 	var input string
 	
 	for {
@@ -71,7 +88,7 @@ func startGodex() {
 			continue
 		}
 
-		err := cmd.callback(config, cache, words[1:]...)
+		err := cmd.callback(pokedex, config, cache, words[1:]...)
 		if err != nil {
 			fmt.Println(err)
 		}
