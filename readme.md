@@ -1,1 +1,1 @@
-Simple REPL golang pokedex
+Simple REPL golang pokedex following and inspired by boot.dev golang "build a pokedex" course
